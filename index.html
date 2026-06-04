@@ -1,0 +1,226 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+  <title>Compte à rebours - Lundi</title>
+  <style>
+    * { margin: 0; padding: 0; box-sizing: border-box; }
+
+    body {
+      min-height: 100vh;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      background: linear-gradient(135deg, #0f0c29, #302b63, #24243e);
+      font-family: 'Segoe UI', sans-serif;
+      color: #fff;
+    }
+
+    .container {
+      text-align: center;
+      padding: 50px 40px;
+      background: rgba(255,255,255,0.05);
+      border-radius: 24px;
+      border: 1px solid rgba(255,255,255,0.1);
+      backdrop-filter: blur(12px);
+      box-shadow: 0 20px 60px rgba(0,0,0,0.5);
+      max-width: 700px;
+      width: 90%;
+    }
+
+    .subtitle {
+      font-size: 1rem;
+      letter-spacing: 4px;
+      text-transform: uppercase;
+      color: #a78bfa;
+      margin-bottom: 16px;
+    }
+
+    .title {
+      font-size: clamp(2rem, 6vw, 3.8rem);
+      font-weight: 800;
+      background: linear-gradient(90deg, #a78bfa, #60a5fa, #34d399);
+      -webkit-background-clip: text;
+      -webkit-text-fill-color: transparent;
+      margin-bottom: 10px;
+      line-height: 1.2;
+    }
+
+    .date-today {
+      font-size: 0.9rem;
+      color: rgba(255,255,255,0.4);
+      margin-bottom: 40px;
+      letter-spacing: 1px;
+    }
+
+    .cards {
+      display: flex;
+      justify-content: center;
+      gap: 16px;
+      flex-wrap: wrap;
+      margin-bottom: 36px;
+    }
+
+    .card {
+      background: rgba(255,255,255,0.07);
+      border: 1px solid rgba(255,255,255,0.12);
+      border-radius: 16px;
+      padding: 24px 28px;
+      min-width: 130px;
+      transition: transform 0.2s;
+    }
+
+    .card:hover { transform: translateY(-4px); }
+
+    .card .value {
+      font-size: 3rem;
+      font-weight: 800;
+      line-height: 1;
+      margin-bottom: 8px;
+    }
+
+    .card:nth-child(1) .value { color: #f472b6; }
+    .card:nth-child(2) .value { color: #60a5fa; }
+    .card:nth-child(3) .value { color: #34d399; }
+    .card:nth-child(4) .value { color: #fbbf24; }
+
+    .card .label {
+      font-size: 0.75rem;
+      letter-spacing: 3px;
+      text-transform: uppercase;
+      color: rgba(255,255,255,0.5);
+    }
+
+    .separator {
+      font-size: 2.5rem;
+      font-weight: 300;
+      color: rgba(255,255,255,0.2);
+      align-self: center;
+      padding-bottom: 20px;
+    }
+
+    .total-minutes {
+      font-size: 0.95rem;
+      color: rgba(255,255,255,0.5);
+      margin-top: 8px;
+    }
+
+    .total-minutes span {
+      color: #a78bfa;
+      font-weight: 700;
+      font-size: 1.1rem;
+    }
+
+    .bar-container {
+      margin-top: 30px;
+      background: rgba(255,255,255,0.08);
+      border-radius: 50px;
+      height: 8px;
+      overflow: hidden;
+    }
+
+    .bar {
+      height: 100%;
+      border-radius: 50px;
+      background: linear-gradient(90deg, #a78bfa, #60a5fa);
+      transition: width 1s linear;
+    }
+
+    .progress-label {
+      font-size: 0.78rem;
+      color: rgba(255,255,255,0.3);
+      margin-top: 8px;
+      text-align: right;
+    }
+  </style>
+</head>
+<body>
+  <div class="container">
+    <p class="subtitle">Compte à rebours</p>
+    <h1 class="title" id="titre">Jour J — …</h1>
+    <p class="date-today" id="dateAujourdhui"></p>
+
+    <div class="cards">
+      <div class="card">
+        <div class="value" id="jours">--</div>
+        <div class="label">Jours</div>
+      </div>
+      <div class="separator">:</div>
+      <div class="card">
+        <div class="value" id="heures">--</div>
+        <div class="label">Heures</div>
+      </div>
+      <div class="separator">:</div>
+      <div class="card">
+        <div class="value" id="minutes">--</div>
+        <div class="label">Minutes</div>
+      </div>
+      <div class="separator">:</div>
+      <div class="card">
+        <div class="value" id="secondes">--</div>
+        <div class="label">Secondes</div>
+      </div>
+    </div>
+
+    <p class="total-minutes">Total restant : <span id="totalMinutes">--</span> minutes</p>
+
+    <div class="bar-container">
+      <div class="bar" id="progressBar" style="width:0%"></div>
+    </div>
+    <p class="progress-label" id="progressLabel"></p>
+  </div>
+
+  <script>
+    function pad(n) { return String(n).padStart(2, '0'); }
+
+    function getProchainLundi() {
+      const now = new Date();
+      const jour = now.getDay(); // 0=dim, 1=lun, ...
+      const diffJours = jour === 1 ? 7 : (8 - jour) % 7;
+      const lundi = new Date(now);
+      lundi.setDate(now.getDate() + diffJours);
+      lundi.setHours(0, 0, 0, 0);
+      return lundi;
+    }
+
+    function update() {
+      const maintenant = new Date();
+      const lundi = getProchainLundi();
+      const diff = lundi - maintenant;
+
+      if (diff <= 0) {
+        document.getElementById('titre').textContent = "🎉 C'est lundi !";
+        return;
+      }
+
+      const joursTotal   = Math.floor(diff / (1000 * 60 * 60 * 24));
+      const heuresRest   = Math.floor((diff % (1000 * 60 * 60 * 24)) / (1000 * 60 * 60));
+      const minutesRest  = Math.floor((diff % (1000 * 60 * 60)) / (1000 * 60));
+      const secondesRest = Math.floor((diff % (1000 * 60)) / 1000);
+      const totalMins    = Math.floor(diff / (1000 * 60));
+
+      document.getElementById('titre').textContent = `Jour J — ${joursTotal} jour${joursTotal > 1 ? 's' : ''} restant${joursTotal > 1 ? 's' : ''}`;
+      document.getElementById('jours').textContent    = pad(joursTotal);
+      document.getElementById('heures').textContent   = pad(heuresRest);
+      document.getElementById('minutes').textContent  = pad(minutesRest);
+      document.getElementById('secondes').textContent = pad(secondesRest);
+      document.getElementById('totalMinutes').textContent = totalMins.toLocaleString('fr-FR');
+
+      // Barre de progression (semaine = 7 jours)
+      const totalSemaine = 7 * 24 * 60 * 60 * 1000;
+      const ecoule = totalSemaine - diff;
+      const pct = Math.min(100, (ecoule / totalSemaine) * 100).toFixed(1);
+      document.getElementById('progressBar').style.width = pct + '%';
+      document.getElementById('progressLabel').textContent = `${pct}% de la semaine écoulée`;
+
+      // Date du jour
+      document.getElementById('dateAujourdhui').textContent =
+        `Aujourd'hui : ${maintenant.toLocaleDateString('fr-FR', { weekday:'long', day:'numeric', month:'long', year:'numeric' })}`;
+    }
+
+    update();
+    setInterval(update, 1000);
+  </script>
+</body>
+</html>
