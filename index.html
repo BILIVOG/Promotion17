@@ -30,23 +30,24 @@
     }
 
     .subtitle {
-      font-size: clamp(1.2rem, 3vw, 2rem);
-      font-weight: 800;
+      font-size: clamp(1.5rem, 4vw, 2.8rem);
+      font-weight: 900;
       letter-spacing: 2px;
       text-transform: uppercase;
-      color: #a78bfa;
-      margin-bottom: 16px;
-      line-height: 1.4;
-    }
-
-    .title {
-      font-size: clamp(2rem, 6vw, 3.8rem);
-      font-weight: 800;
-      background: linear-gradient(90deg, #a78bfa, #60a5fa, #34d399);
+      background: linear-gradient(90deg, #f472b6, #a78bfa, #60a5fa, #34d399, #fbbf24);
+      background-size: 300% 300%;
       -webkit-background-clip: text;
       -webkit-text-fill-color: transparent;
-      margin-bottom: 10px;
-      line-height: 1.2;
+      animation: shimmer 4s ease infinite;
+      margin-bottom: 24px;
+      line-height: 1.4;
+      text-shadow: none;
+    }
+
+    @keyframes shimmer {
+      0%   { background-position: 0% 50%; }
+      50%  { background-position: 100% 50%; }
+      100% { background-position: 0% 50%; }
     }
 
     .date-today {
@@ -139,8 +140,7 @@
 </head>
 <body>
   <div class="container">
-    <p class="subtitle">Bienvenue a la Soutenance de la Promotion 17 Genie Informatique</p>
-    <h1 class="title" id="titre">Jour J — …</h1>
+    <h1 class="subtitle">Bienvenue a la Soutenance de la Promotion 17 Genie Informatique</h1>
     <p class="date-today" id="dateAujourdhui"></p>
 
     <div class="cards">
@@ -191,10 +191,7 @@
       const lundi = getProchainLundi();
       const diff = lundi - maintenant;
 
-      if (diff <= 0) {
-        document.getElementById('titre').textContent = "🎉 C'est lundi !";
-        return;
-      }
+      if (diff <= 0) return;
 
       const joursTotal   = Math.floor(diff / (1000 * 60 * 60 * 24));
       const heuresRest   = Math.floor((diff % (1000 * 60 * 60 * 24)) / (1000 * 60 * 60));
@@ -202,7 +199,6 @@
       const secondesRest = Math.floor((diff % (1000 * 60)) / 1000);
       const totalMins    = Math.floor(diff / (1000 * 60));
 
-      document.getElementById('titre').textContent = `Jour J — ${joursTotal} jour${joursTotal > 1 ? 's' : ''} restant${joursTotal > 1 ? 's' : ''}`;
       document.getElementById('jours').textContent    = pad(joursTotal);
       document.getElementById('heures').textContent   = pad(heuresRest);
       document.getElementById('minutes').textContent  = pad(minutesRest);
