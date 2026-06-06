@@ -157,39 +157,53 @@
       display: flex;
       flex-direction: column;
       align-items: center;
-      gap: 12px;
+      gap: 10px;
     }
 
-    .like-btn {
+    .like-row {
+      display: flex;
+      align-items: center;
+      gap: 16px;
       background: rgba(255,255,255,0.07);
       border: 1px solid rgba(255,255,255,0.15);
       border-radius: 50px;
-      padding: 14px 36px;
+      padding: 14px 32px;
+      transition: background 0.2s;
+    }
+
+    .like-row:hover { background: rgba(255,255,255,0.12); }
+    .like-row.liked { background: rgba(244,114,182,0.15); border-color: #f472b6; }
+
+    .heart-btn {
+      background: none;
+      border: none;
       cursor: pointer;
-      display: flex;
-      align-items: center;
-      gap: 12px;
-      transition: transform 0.2s, background 0.2s;
+      font-size: 2.2rem;
+      line-height: 1;
+      transition: transform 0.25s;
+      padding: 0;
     }
 
-    .like-btn:hover { transform: scale(1.06); background: rgba(255,255,255,0.12); }
+    .heart-btn:hover { transform: scale(1.2); }
+    .like-row.liked .heart-btn { transform: scale(1.15); }
 
-    .like-btn.liked {
-      background: rgba(244, 114, 182, 0.2);
-      border-color: #f472b6;
+    @keyframes pop {
+      0%   { transform: scale(1); }
+      50%  { transform: scale(1.5); }
+      100% { transform: scale(1.15); }
     }
+    .heart-btn.pop { animation: pop 0.35s ease; }
 
-    .like-btn .heart { font-size: 1.8rem; transition: transform 0.3s; }
-    .like-btn.liked .heart { transform: scale(1.3); }
-
-    .like-btn .like-count {
-      font-size: 1.6rem;
-      font-weight: 800;
+    .like-count {
+      font-size: 2.2rem;
+      font-weight: 900;
       color: #f472b6;
+      min-width: 48px;
+      text-align: left;
     }
 
     .like-label {
-      font-size: 0.8rem;
+      font-size: 0.78rem;
       letter-spacing: 2px;
       text-transform: uppercase;
       color: rgba(255,255,255,0.35);
@@ -232,11 +246,11 @@
     <p class="jour-j" id="jourJ">🎉 Le Jour Bien Attendu est en fin la 🎉</p>
 
     <div class="like-section">
-      <button class="like-btn" id="likeBtn" onclick="toggleLike()">
-        <span class="heart">❤️</span>
+      <div class="like-row" id="likeRow">
+        <button class="heart-btn" id="heartBtn" onclick="toggleLike()">❤️</button>
         <span class="like-count" id="likeCount">...</span>
-      </button>
-      <p class="like-label">visiteurs ont aimé cette page</p>
+      </div>
+      <p class="like-label">personnes ont aimé cette page</p>
     </div>
   </div>
 
@@ -311,9 +325,13 @@
     }
 
     async function toggleLike() {
-      const btn = document.getElementById('likeBtn');
-      if (btn.classList.contains('liked')) return;
-      btn.classList.add('liked');
+      const row = document.getElementById('likeRow');
+      const heartBtn = document.getElementById('heartBtn');
+      if (row.classList.contains('liked')) return;
+      row.classList.add('liked');
+      heartBtn.classList.add('pop');
+      heartBtn.textContent = '❤️';
+      setTimeout(() => heartBtn.classList.remove('pop'), 350);
       localStorage.setItem('hasLiked', '1');
       const res = await fetch(API_URL, { headers: HEADERS });
       const data = await res.json();
@@ -327,7 +345,7 @@
     }
 
     if (localStorage.getItem('hasLiked')) {
-      document.getElementById('likeBtn').classList.add('liked');
+      document.getElementById('likeRow').classList.add('liked');
     }
     fetchLikes();
   </script>
