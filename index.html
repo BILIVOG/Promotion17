@@ -136,6 +136,21 @@
       margin-top: 8px;
       text-align: right;
     }
+
+    .jour-j {
+      display: none;
+      font-size: clamp(1.5rem, 4vw, 2.8rem);
+      font-weight: 900;
+      letter-spacing: 2px;
+      text-transform: uppercase;
+      background: linear-gradient(90deg, #fbbf24, #f472b6, #a78bfa, #34d399);
+      background-size: 300% 300%;
+      -webkit-background-clip: text;
+      -webkit-text-fill-color: transparent;
+      animation: shimmer 4s ease infinite;
+      margin-top: 32px;
+      line-height: 1.4;
+    }
   </style>
 </head>
 <body>
@@ -143,7 +158,7 @@
     <h1 class="subtitle">Bienvenue a la Soutenance de la Promotion 17 Genie Informatique</h1>
     <p class="date-today" id="dateAujourdhui"></p>
 
-    <div class="cards">
+    <div class="cards" id="cards">
       <div class="card">
         <div class="value" id="jours">--</div>
         <div class="label">Jours</div>
@@ -171,6 +186,7 @@
       <div class="bar" id="progressBar" style="width:0%"></div>
     </div>
     <p class="progress-label" id="progressLabel"></p>
+    <p class="jour-j" id="jourJ">🎉 Le Jour Bien Attendu est en fin la 🎉</p>
   </div>
 
   <script>
@@ -191,7 +207,15 @@
       const lundi = getProchainLundi();
       const diff = lundi - maintenant;
 
-      if (diff <= 0) return;
+      if (diff <= 0) {
+        document.getElementById('cards').style.display = 'none';
+        document.querySelector('.total-minutes').style.display = 'none';
+        document.querySelector('.bar-container').style.display = 'none';
+        document.getElementById('progressLabel').style.display = 'none';
+        document.getElementById('dateAujourdhui').style.display = 'none';
+        document.getElementById('jourJ').style.display = 'block';
+        return;
+      }
 
       const joursTotal   = Math.floor(diff / (1000 * 60 * 60 * 24));
       const heuresRest   = Math.floor((diff % (1000 * 60 * 60 * 24)) / (1000 * 60 * 60));
